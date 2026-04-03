@@ -8,35 +8,41 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root { --primary: #1a237e; --secondary: #00bcd4; --accent: #ffd600; --glass: rgba(255, 255, 255, 0.88); }
-        * { box-sizing: border-box; transition: 0.3s; }
-        body { margin: 0; font-family: 'Tajawal', sans-serif; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); color: #1a237e; min-height: 100vh; }
-        
-        /* الخلفية المتحركة */
-        .bg-animate { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
-        .cube { position: absolute; background: rgba(26, 35, 126, 0.05); border: 1px solid rgba(26, 35, 126, 0.1); animation: move 20s infinite linear; border-radius: 10px; }
-        @keyframes move { 0% { transform: translateY(110vh) rotate(0deg); opacity: 0; } 100% { transform: translateY(-10vh) rotate(360deg); opacity: 0.5; } }
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        body, html { margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); color: #1a237e; min-height: 100vh; overflow-x: hidden; }
 
-        /* التصميم الزجاجي */
+        /* خلفية المربعات المتحركة */
+        .bg-animate { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+        .cube { position: absolute; border: 1px solid rgba(26, 35, 126, 0.1); background: rgba(26, 35, 126, 0.05); animation: move 20s infinite linear; border-radius: 10px; }
+        @keyframes move { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 50% { opacity: 0.6; } 100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; } }
+
         .glass-card { background: var(--glass); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.5); border-radius: 20px; box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1); padding: 25px; margin-bottom: 20px; }
-        
-        #welcome-overlay { position: fixed; inset: 0; background: rgba(26, 35, 126, 0.98); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; padding: 20px; }
-        .portal-btn { padding: 15px 40px; border-radius: 50px; border: 2px solid var(--accent); background: transparent; color: white; font-weight: bold; cursor: pointer; font-size: 1.1rem; margin: 10px; width: 280px; }
-        
+
+        /* شاشة الدخول */
+        #welcome-overlay { position: fixed; inset: 0; background: rgba(26, 35, 126, 0.95); backdrop-filter: blur(10px); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; }
+        .portal-btn { padding: 15px 40px; border-radius: 50px; border: 2px solid var(--accent); background: transparent; color: white; font-weight: bold; cursor: pointer; font-size: 1.1rem; margin: 10px; width: 260px; }
+        .portal-btn.active { background: var(--accent); color: var(--primary); }
+
         header { position: sticky; top: 10px; z-index: 1000; margin: 0 20px; border-radius: 15px; background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); padding: 10px; border: 1px solid rgba(255,255,255,0.5); }
         .nav-container { display: flex; justify-content: center; gap: 8px; overflow-x: auto; }
         .nav-tab { padding: 10px 18px; border-radius: 10px; border: none; background: transparent; cursor: pointer; font-weight: bold; color: var(--primary); white-space: nowrap; }
         .nav-tab.active { background: var(--primary); color: white; }
 
-        .container { max-width: 900px; margin: 30px auto; padding: 0 15px; }
-        input, select, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 12px; background: rgba(255,255,255,0.6); font-family: inherit; font-size: 1rem; }
-        .action-btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; font-size: 1.1rem; }
-        
-        .admin-grid { display: grid; grid-template-columns: 240px 1fr; gap: 20px; }
+        .container { max-width: 850px; margin: 30px auto; padding: 0 15px; }
+        input, select, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 12px; background: rgba(255,255,255,0.6); font-family: inherit; }
+        .action-btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; }
+
+        .admin-grid { display: grid; grid-template-columns: 240px 1fr; gap: 20px; margin-top: 20px; }
         .side-item { padding: 12px; margin-bottom: 8px; border-radius: 10px; cursor: pointer; font-weight: bold; background: rgba(255,255,255,0.5); }
         .side-item.active { background: var(--primary); color: white; }
+
+        .info-box { background: white; padding: 15px; border-radius: 12px; text-align: center; border-bottom: 4px solid var(--secondary); }
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
-        .item-card { background: white; padding: 15px; border-radius: 15px; margin-bottom: 10px; border-right: 5px solid var(--secondary); position: relative; }
-        .del-btn { color: red; cursor: pointer; position: absolute; left: 15px; top: 15px; }
+        /* زر الحذف في لوحة الإدارة */
+        .del-btn { color: #d32f2f; cursor: pointer; border: 1px solid #d32f2f; padding: 2px 8px; border-radius: 5px; font-size: 0.8rem; }
+        .del-btn:hover { background: #d32f2f; color: white; }
     </style>
 </head>
 <body>
@@ -44,67 +50,72 @@
 <div class="bg-animate" id="bgLayer"></div>
 
 <div id="welcome-overlay">
-    <i class="fas fa-school fa-5x" style="color:var(--accent); margin-bottom:20px;"></i>
-    <h1 style="font-size: 2.5rem;">مرحباً بكم في ثانوية بحيرة قرار</h1>
-    <p style="font-size: 1.2rem; opacity: 0.9;">الرمشي - تلمسان</p>
-    <div style="margin-top: 40px;">
-        <button class="portal-btn" style="background:var(--accent); color:var(--primary);" onclick="openPortal('student')">فضاء التلميذ</button><br>
-        <button class="portal-btn" onclick="openPortal('admin')">بوابة الإدارة</button>
+    <div class="fade-in">
+        <i class="fas fa-school fa-5x" style="color:var(--accent); text-shadow: 0 0 20px var(--accent);"></i>
+        <h1 style="font-size: 2.8rem; margin: 15px 0 5px 0;">ثانوية بحيرة قرار</h1>
+        <p style="font-size: 1.2rem; opacity: 0.8;">الرمشي - تلمسان</p>
+        <div style="margin-top: 35px;">
+            <button class="portal-btn active" onclick="openPortal('student')">ابدأ الاكتشاف</button><br>
+            <button class="portal-btn" onclick="openPortal('admin')">بوابة الإدارة</button>
+        </div>
     </div>
 </div>
 
 <div id="student-site" style="display:none;">
-    <header><div class="nav-container">
-        <button class="nav-tab active" onclick="tabS('exams', this)">🗓️ الرزنامة</button>
-        <button class="nav-tab" onclick="tabS('bank', this)">📚 المواضيع</button>
-        <button class="nav-tab" onclick="tabS('news', this)">📢 الأخبار</button>
-        <button class="nav-tab" onclick="tabS('about', this)">🏛️ اللمحة</button>
-        <button class="nav-tab" onclick="tabS('contact', this)">📞 اتصل بنا</button>
-        <button class="nav-tab" onclick="location.reload()" style="color:red;">❌ خروج</button>
-    </div></header>
+    <header>
+        <div class="nav-container">
+            <button class="nav-tab active" onclick="tabS('exams', this)">🗓️ الرزنامة</button>
+            <button class="nav-tab" onclick="tabS('bank', this)">📚 المواضيع</button>
+            <button class="nav-tab" onclick="tabS('news', this)">📢 الأخبار</button>
+            <button class="nav-tab" onclick="tabS('about', this)">🏛️ اللمحة</button>
+            <button class="nav-tab" onclick="tabS('contact', this)">📞 اتصل بنا</button>
+            <button class="nav-tab" onclick="location.reload()" style="color:#d32f2f;">❌ خروج</button>
+        </div>
+    </header>
 
     <div class="container">
-        <div id="s-exams" class="s-tab"><div id="dispEx" class="glass-card" style="text-align:center;">لم يتم نشر أي شيء بعد</div></div>
-        
-        <div id="s-bank" class="s-tab" style="display:none">
+        <div id="s-exams" class="s-tab fade-in">
+            <div id="dispEx"></div>
+        </div>
+
+        <div id="s-bank" class="s-tab fade-in" style="display:none">
             <div class="glass-card">
-                <h3>🔍 فلترة المواضيع</h3>
-                <select id="fYear" onchange="updateSpecs('fYear', 'fSpec')">
-                    <option value="">اختر السنة</option>
-                    <option value="1">السنة أولى ثانوي</option>
-                    <option value="2">السنة ثانية ثانوي</option>
-                    <option value="3">السنة ثالثة ثانوي</option>
-                </select>
-                <select id="fSpec"><option value="">اختر الشعبة</option></select>
-                <select id="fTerm"><option value="">اختر الفصل</option><option>الفصل الأول</option><option>الفصل الثاني</option><option>الفصل الثالث</option></select>
-                <select id="fType"><option value="">النوع</option><option>فرض</option><option>اختبار</option></select>
+                <h3>🔍 بحث متقدم في المواضيع</h3>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                    <select id="fYear" onchange="updateSpecs('fYear', 'fSpec')"><option value="">السنة</option><option value="1">1 ثانوي</option><option value="2">2 ثانوي</option><option value="3">3 ثانوي</option></select>
+                    <select id="fSpec"><option value="">الشعبة</option></select>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                    <select id="fTerm"><option value="">الفصل</option><option>الفصل الأول</option><option>الفصل الثاني</option><option>الفصل الثالث</option></select>
+                    <select id="fType"><option value="">النوع</option><option>فرض</option><option>اختبار</option></select>
+                </div>
                 <input type="text" id="fSub" placeholder="اسم المادة...">
                 <button class="action-btn" onclick="filterBank()">بحث</button>
             </div>
             <div id="dispBk"></div>
         </div>
 
-        <div id="s-news" class="s-tab" style="display:none"><div id="dispNw" class="glass-card" style="text-align:center;">لم يتم نشر أي خبر</div></div>
+        <div id="s-news" class="s-tab fade-in" style="display:none"><div id="dispNw"></div></div>
 
-        <div id="s-about" class="s-tab" style="display:none">
+        <div id="s-about" class="s-tab fade-in" style="display:none">
             <div class="glass-card" style="text-align:center;">
-                <h2>🏛️ بطاقة تعريف المؤسسة</h2>
+                <h2>🏛️ بطاقة التعريف بالمؤسسة</h2>
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-top:20px;">
-                    <div style="background:white; padding:15px; border-radius:12px;"><b>📍 الموقع</b><br>الرمشي - تلمسان</div>
-                    <div style="background:white; padding:15px; border-radius:12px;"><b>👥 التلاميذ</b><br>أزيد من 1200</div>
-                    <div style="background:white; padding:15px; border-radius:12px;"><b>👨‍🏫 الأساتذة</b><br>85</div>
-                    <div style="background:white; padding:15px; border-radius:12px;"><b>📅 التأسيس</b><br>1995</div>
+                    <div class="info-box"><b>📍 الموقع</b><br>الرمشي - تلمسان</div>
+                    <div class="info-box"><b>👥 التلاميذ</b><br>+1200</div>
+                    <div class="info-box"><b>👨‍🏫 الأساتذة</b><br>+85</div>
+                    <div class="info-box"><b>📅 التأسيس</b><br>1995</div>
                 </div>
             </div>
         </div>
 
-        <div id="s-contact" class="s-tab" style="display:none">
+        <div id="s-contact" class="s-tab fade-in" style="display:none">
             <div class="glass-card">
                 <h3>📞 معلومات التواصل الرسمية</h3>
-                <div id="dispContactInfo" style="margin-bottom:20px; line-height:1.8;"></div>
+                <div id="dispContact" style="padding:15px; border-radius:12px; background:rgba(26,35,126,0.05); margin-bottom:20px; line-height:1.8;"></div>
                 <hr>
                 <h3>📩 أرسل استفسارك للإدارة</h3>
-                <input type="text" id="msgN" placeholder="الاسم الكامل">
+                <input type="text" id="msgN" placeholder="اسمك الكامل">
                 <textarea id="msgT" rows="4" placeholder="اكتب رسالتك هنا..."></textarea>
                 <button class="action-btn" onclick="sendMsg()">إرسال الرسالة</button>
             </div>
@@ -112,55 +123,51 @@
     </div>
 </div>
 
-<div id="admin-panel" class="container" style="display:none;">
-    <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="margin:0;">⚙️ لوحة التحكم</h2>
-        <button onclick="location.reload()" style="background:red; color:white; border:none; padding:8px 20px; border-radius:10px; cursor:pointer;">خروج</button>
+<div id="admin-panel" class="container fade-in" style="display:none;">
+    <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;"><i class="fas fa-lock"></i> لوحة التحكم في الموقع</h2>
+        <button onclick="location.reload()" class="action-btn" style="width:auto; padding:8px 20px; background:red;">خروج</button>
     </div>
-    
     <div class="admin-grid">
         <div class="sidebar glass-card">
             <div class="side-item active" onclick="tabA('a-ex', this)">نشر رزنامة</div>
             <div class="side-item" onclick="tabA('a-bk', this)">رفع مواضيع</div>
             <div class="side-item" onclick="tabA('a-nw', this)">إضافة خبر</div>
-            <div class="side-item" onclick="tabA('a-ms', this)">اتصل بنا والرسائل</div>
+            <div class="side-item" onclick="tabA('a-ms', this)">البيانات والرسائل</div>
         </div>
-        
         <div class="admin-main">
             <div id="a-ex" class="a-tab glass-card">
-                <input type="text" id="aeT" placeholder="عنوان الرزنامة (مثلاً: اختبارات الفصل الأول)">
-                <select id="aeY" onchange="updateSpecs('aeY', 'aeS')"><option value="">اختر السنة</option><option value="1">1 ثانوي</option><option value="2">2 ثانوي</option><option value="3">3 ثانوي</option></select>
-                <select id="aeS"></select>
-                <input type="text" id="aeSub" placeholder="المادة"><input type="text" id="aeD" placeholder="التوقيت">
-                <button class="action-btn" onclick="publish('exams', {t:v('aeT'), y:v('aeY'), s:v('aeS'), sub:v('aeSub'), d:v('aeD')})">نشر الرزنامة</button>
-                <div id="listEx" style="margin-top:20px;"></div>
+                <select id="aeY" onchange="updateSpecs('aeY', 'aeS')"><option value="">السنة</option><option value="1">1 ثانوي</option><option value="2">2 ثانوي</option><option value="3">3 ثانوي</option></select>
+                <select id="aeS"><option value="">الشعبة</option></select>
+                <input type="text" id="aeSub" placeholder="المادة">
+                <input type="text" id="aeD" placeholder="التوقيت">
+                <button class="action-btn" onclick="publish('exams', {y:v('aeY'), s:v('aeS'), sub:v('aeSub'), d:v('aeD')})">نشر الرزنامة</button>
+                <hr><h4>الرزنامات المنشورة:</h4><div id="listEx"></div>
             </div>
-
             <div id="a-bk" class="a-tab glass-card" style="display:none">
                 <select id="abY" onchange="updateSpecs('abY', 'abS')"><option value="">السنة</option><option value="1">1 ثانوي</option><option value="2">2 ثانوي</option><option value="3">3 ثانوي</option></select>
-                <select id="abS"></select>
+                <select id="abS"><option value="">الشعبة</option></select>
                 <select id="abTerm"><option>الفصل الأول</option><option>الفصل الثاني</option><option>الفصل الثالث</option></select>
                 <select id="abType"><option>فرض</option><option>اختبار</option></select>
-                <input type="text" id="abN" placeholder="اسم المادة يدوياً">
+                <input type="text" id="abN" placeholder="اسم المادة">
                 <input type="text" id="abL" placeholder="رابط الموضوع PDF">
-                <input type="text" id="abC" placeholder="رابط التصحيح PDF (اختياري)">
-                <button class="action-btn" onclick="publish('bank', {y:v('abY'), s:v('abS'), term:v('abTerm'), type:v('abType'), name:v('abN'), link:v('abL'), corr:v('abC')})">نشر الموضوع</button>
-                <div id="listBk" style="margin-top:20px;"></div>
+                <input type="text" id="abC" placeholder="رابط التصحيح">
+                <button class="action-btn" onclick="publish('bank', {y:v('abY'), s:v('abS'), term:v('abTerm'), type:v('abType'), name:v('abN'), link:v('abL'), corr:v('abC')})">حفظ الموضوع</button>
+                <hr><h4>المواضيع المرفوعة:</h4><div id="listBk"></div>
             </div>
-
             <div id="a-nw" class="a-tab glass-card" style="display:none">
-                <input type="text" id="anT" placeholder="عنوان الخبر"><textarea id="anC" rows="4" placeholder="محتوى الخبر..."></textarea>
+                <input type="text" id="anT" placeholder="عنوان الخبر">
+                <textarea id="anC" placeholder="المحتوى..."></textarea>
                 <button class="action-btn" onclick="publish('news', {t:v('anT'), c:v('anC')})">نشر الخبر</button>
-                <div id="listNw" style="margin-top:20px;"></div>
+                <hr><h4>الأخبار السابقة:</h4><div id="listNw"></div>
             </div>
-
             <div id="a-ms" class="a-tab glass-card" style="display:none">
-                <h3>📍 تحديث معلومات الاتصال</h3>
-                <input type="text" id="acEm" placeholder="البريد الإلكتروني"><input type="text" id="acPh" placeholder="رقم الهاتف"><input type="text" id="acAd" placeholder="العنوان">
-                <button class="action-btn" onclick="db.ref('contact').set({em:v('acEm'), ph:v('acPh'), ad:v('acAd')}).then(()=>alert('تم التحديث'))">حفظ البيانات</button>
-                <hr>
-                <h3>📬 الرسائل المستلمة</h3>
-                <div id="listMsgs"></div>
+                <h3>تحديث بيانات التواصل</h3>
+                <input type="text" id="acPh" placeholder="رقم الهاتف">
+                <input type="text" id="acEm" placeholder="البريد الإلكتروني">
+                <input type="text" id="acAd" placeholder="العنوان بالتفصيل">
+                <button class="action-btn" onclick="db.ref('contact').set({ph:v('acPh'), em:v('acEm'), ad:v('acAd')}).then(()=>alert('تم التحديث'))">حفظ البيانات</button>
+                <hr><h3>الرسائل المستلمة</h3><div id="listMsgs"></div>
             </div>
         </div>
     </div>
@@ -168,61 +175,126 @@
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
 <script>
-    // الربط البرمجي السحري (Firebase)
     const firebaseConfig = { databaseURL: "https://boukhira-default-rtdb.firebaseio.com" };
-    firebase.initializeApp(firebaseConfig); const db = firebase.database(); 
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
     const v = (id) => document.getElementById(id).value;
 
-    function openPortal(t) {
-        if(t==='admin') { if(prompt("أدخل كود الدخول:")==="DZ.2026") { document.getElementById('welcome-overlay').style.display='none'; document.getElementById('admin-panel').style.display='block'; loadAdmin(); } }
-        else { document.getElementById('welcome-overlay').style.display='none'; document.getElementById('student-site').style.display='block'; loadStudent(); }
+    function openPortal(type) {
+        if(type === 'admin') {
+            if(prompt("كود الإدارة:") === "DZ.2026") {
+                document.getElementById('welcome-overlay').style.display = 'none';
+                document.getElementById('admin-panel').style.display = 'block';
+                loadAdmin();
+            } else alert("خطأ!");
+        } else {
+            document.getElementById('welcome-overlay').style.display = 'none';
+            document.getElementById('student-site').style.display = 'block';
+            loadStudent();
+        }
     }
 
-    function tabS(id, btn) { document.querySelectorAll('.s-tab').forEach(t=>t.style.display='none'); document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active')); document.getElementById('s-'+id).style.display='block'; btn.classList.add('active'); }
-    function tabA(id, btn) { document.querySelectorAll('.a-tab').forEach(t=>t.style.display='none'); document.querySelectorAll('.side-item').forEach(b=>b.classList.remove('active')); document.getElementById(id).style.display='block'; btn.classList.add('active'); }
+    function tabS(id, btn) {
+        document.querySelectorAll('.s-tab').forEach(t => t.style.display = 'none');
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        document.getElementById('s-' + id).style.display = 'block'; btn.classList.add('active');
+    }
 
-    // توزيع الشعب حسب طلبك الدقيق
+    function tabA(id, btn) {
+        document.querySelectorAll('.a-tab').forEach(t => t.style.display = 'none');
+        document.querySelectorAll('.side-item').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).style.display = 'block'; btn.classList.add('active');
+    }
+
     function updateSpecs(yI, sI) {
         const y = document.getElementById(yI).value; const s = document.getElementById(sI);
         s.innerHTML = '<option value="">اختر الشعبة</option>';
-        if(y === "1") s.innerHTML += '<option>جذع مشترك علوم وتكنولوجيا</option><option>جذع مشترك آداب ولغات</option>';
-        else if(y !== "") s.innerHTML += '<option>شعبة علوم تجريبية</option><option>شعبة رياضيات</option><option>شعبة تقني رياضي</option><option>شعبة تسيير واقتصاد</option><option>شعبة لغة أجنبية</option><option>شعبة آداب وفلسفة</option>';
+        if(y === "1") s.innerHTML += '<option>جذع مشترك علوم وتكنولوجيا</option><option>جذع مشترك آداب ولغات </option>';
+        else if(y !== "") {
+            s.innerHTML += `
+                <option>شعبة علوم تجريبية</option>
+                <option>شعبة رياضيات</option>
+                <option>شعبة هندسة مدنية</option>
+                <option>شعبة هندسة ميكانيكية</option>
+                <option>شعبة هندسة كهربائية</option>
+                <option>شعبة هندسة طرائق</option>
+                <option>شعبة تسيير واقتصاد</option>
+                <option>شعبة لغات أجنبية</option>
+                <option>شعبة آداب وفلسفة</option>`;
+        }
     }
 
     function loadStudent() {
-        db.ref('exams').on('value', snap => { let h = ""; snap.forEach(d => { let i = d.val(); h += `<div class="item-card"><h3>📌 ${i.t}</h3><b>المادة: ${i.sub}</b><br>${i.y} ثانوي - ${i.s}<br>التوقيت: ${i.d}</div>`; }); document.getElementById('dispEx').innerHTML = h || "لم يتم نشر أي شيء بعد"; });
+        // الاستماع المباشر للرزنامات
+        db.ref('exams').on('value', snap => {
+            let h = ""; snap.forEach(d => { let i = d.val(); h += `<div class="glass-card fade-in"><b>🗓️ ${i.sub}</b><br>${i.y} ثانوي - ${i.s}<br>📅 ${i.d}</div>`; });
+            document.getElementById('dispEx').innerHTML = h || '<div class="glass-card" style="text-align:center;">لم يتم نشر أي رزنامة بعد</div>';
+        });
+        // الاستماع المباشر للمواضيع
         db.ref('bank').on('value', snap => { window.bkData = []; snap.forEach(d => window.bkData.push(d.val())); filterBank(); });
-        db.ref('news').on('value', snap => { let h = ""; snap.forEach(d => { let i = d.val(); h = `<div class="item-card"><h3>📢 ${i.t}</h3><p>${i.c}</p></div>` + h; }); document.getElementById('dispNw').innerHTML = h || "لم يتم نشر أي خبر"; });
-        db.ref('contact').on('value', snap => { const i = snap.val(); if(i) document.getElementById('dispContactInfo').innerHTML = `📧 <b>البريد:</b> ${i.em}<br>📞 <b>الهاتف:</b> ${i.ph}<br>📍 <b>العنوان:</b> ${i.ad}`; });
+        // الاستماع المباشر للأخبار
+        db.ref('news').on('value', snap => {
+            let h = ""; snap.forEach(d => { let i = d.val(); h = `<div class="glass-card fade-in"><h4>📢 ${i.t}</h4><p>${i.c}</p></div>` + h; });
+            document.getElementById('dispNw').innerHTML = h || '<div class="glass-card" style="text-align:center;">لا توجد أخبار حالياً</div>';
+        });
+        // الاستماع المباشر لبيانات الاتصال
+        db.ref('contact').on('value', snap => {
+            const i = snap.val();
+            if(i) { document.getElementById('dispContact').innerHTML = `<b>📞 الهاتف:</b> ${i.ph || 'غير متوفر'}<br><b>📧 البريد:</b> ${i.em || 'غير متوفر'}<br><b>📍 العنوان:</b> ${i.ad || 'غير متوفر'}`; }
+            else { document.getElementById('dispContact').innerHTML = "<i>لم تنشر الإدارة بيانات الاتصال بعد.</i>"; }
+        });
     }
 
     function loadAdmin() {
-        const r = (p, e, t) => db.ref(p).on('value', snap => { let h = ""; snap.forEach(d => h += t(d.key, d.val())); document.getElementById(e).innerHTML = h; });
-        r('exams', 'listEx', (k, d) => `<div class="item-card"><span>${d.t} (${d.sub})</span><i class="fas fa-trash del-btn" onclick="del('exams/${k}')"></i></div>`);
-        r('bank', 'listBk', (k, d) => `<div class="item-card"><span>${d.name} - ${d.type}</span><i class="fas fa-trash del-btn" onclick="del('bank/${k}')"></i></div>`);
-        r('news', 'listNw', (k, d) => `<div class="item-card"><span>${d.t}</span><i class="fas fa-trash del-btn" onclick="del('news/${k}')"></i></div>`);
-        r('msgs', 'listMsgs', (k, d) => `<div class="item-card"><b>من: ${d.name}</b><p>${d.text}</p><i class="fas fa-trash del-btn" onclick="del('msgs/${k}')"></i></div>`);
+        const renderList = (path, elementId, template) => {
+            db.ref(path).on('value', snap => {
+                let h = ""; snap.forEach(d => h += template(d.key, d.val()));
+                document.getElementById(elementId).innerHTML = h;
+            });
+        };
+        renderList('exams', 'listEx', (k, d) => `<div style="background:#fff; padding:10px; margin-top:5px; border-radius:10px; display:flex; justify-content:space-between; border:1px solid #ddd;"><span>${d.sub} (${d.s})</span><span class="del-btn" onclick="del('exams/${k}')">حذف</span></div>`);
+        renderList('bank', 'listBk', (k, d) => `<div style="background:#fff; padding:10px; margin-top:5px; border-radius:10px; display:flex; justify-content:space-between; border:1px solid #ddd;"><span>${d.name} (${d.term})</span><span class="del-btn" onclick="del('bank/${k}')">حذف</span></div>`);
+        renderList('news', 'listNw', (k, d) => `<div style="background:#fff; padding:10px; margin-top:5px; border-radius:10px; display:flex; justify-content:space-between; border:1px solid #ddd;"><span>${d.t}</span><span class="del-btn" onclick="del('news/${k}')">حذف</span></div>`);
+        renderList('msgs', 'listMsgs', (k, d) => `<div class="glass-card"><b>من: ${d.name}</b><p>${d.text}</p><button onclick="del('msgs/${k}')" style="color:red; cursor:pointer; background:none; border:1px solid red; border-radius:5px; padding:3px 10px;">حذف الرسالة</button></div>`);
     }
 
     function filterBank() {
         const y = v('fYear'), s = v('fSpec'), t = v('fTerm'), ty = v('fType'), sub = v('fSub').toLowerCase();
-        let h = ""; (window.bkData || []).forEach(f => { if((y===""||f.y===y)&&(s===""||f.s===s)&&(t===""||f.term===t)&&(ty===""||f.type===ty)&&(f.name.toLowerCase().includes(sub))) h += `<div class="item-card"><b>📚 ${f.name} - ${f.type} (${f.term})</b><br><a href="${f.link}" target="_blank">🔗 الموضوع</a> ${f.corr ? ` | <a href="${f.corr}" target="_blank">✅ التصحيح</a>` : ""}</div>`; });
-        document.getElementById('dispBk').innerHTML = h || '<div class="glass-card">لا نتائج تطابق البحث</div>';
+        let h = "";
+        (window.bkData || []).forEach(f => {
+            if((y===""||f.y===y)&&(s===""||f.s===s)&&(t===""||f.term===t)&&(ty===""||f.type===ty)&&(f.name.toLowerCase().includes(sub))) {
+                h += `<div class="glass-card fade-in"><b>📚 ${f.name} - ${f.type}</b> (${f.term})<br><a href="${f.link}" target="_blank">🔗 الموضوع</a> ${f.corr ? ` | <a href="${f.corr}" target="_blank">✅ التصحيح</a>` : ""}</div>`;
+            }
+        });
+        document.getElementById('dispBk').innerHTML = h || '<div class="glass-card" style="text-align:center;">لا توجد مواضيع مطابقة للبحث</div>';
     }
 
-    function publish(p, d) { db.ref(p).push(d).then(() => alert("تم النشر بنجاح!")); }
-    function del(p) { if(confirm("حذف؟")) db.ref(p).remove(); }
-    function sendMsg() { const n = v('msgN'), t = v('msgT'); if(n && t) db.ref('msgs').push({name:n, text:t}).then(() => { alert("تم الإرسال!"); document.getElementById('msgT').value=""; }); }
+    function publish(p, d) { 
+        if(Object.values(d).some(val => val === "")) { alert("يرجى ملء جميع الحقول!"); return; }
+        db.ref(p).push(d).then(() => alert("تم النشر بنجاح!")); 
+    }
+    
+    function del(path) { if(confirm("هل أنت متأكد من الحذف؟ سيختفي فوراً من عند التلاميذ.")) db.ref(path).remove(); }
+    
+    function sendMsg() {
+        const n = v('msgN'), t = v('msgT');
+        if(n && t) db.ref('msgs').push({name:n, text:t}).then(() => { alert("تم الإرسال للإدارة!"); document.getElementById('msgT').value=""; });
+        else alert("أكمل كتابة الرسالة!");
+    }
 
-    // رسم الخلفية
+    // بناء الخلفية المتحركة
     const bg = document.getElementById('bgLayer');
-    for(let i=0; i<15; i++){ 
+    for(let i=0; i<18; i++){
         let c = document.createElement('div'); c.className = 'cube';
-        c.style.left = Math.random()*100+"vw"; c.style.width = c.style.height = Math.random()*60+20+"px";
-        c.style.animationDuration = Math.random()*10+10+"s"; c.style.animationDelay = Math.random()*5+"s";
+        c.style.left = Math.random() * 100 + "vw"; let s = Math.random() * 60 + 20;
+        c.style.width = s + "px"; c.style.height = s + "px";
+        c.style.animationDuration = Math.random() * 10 + 10 + "s";
+        c.style.animationDelay = Math.random() * 5 + "s";
         bg.appendChild(c);
     }
 </script>
 </body>
 </html>
+
